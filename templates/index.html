@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+
+{% block title %}BLACK STAR GADGET | Katalog Smartphone Flagship{% endblock %}
+
+{% block content %}
+  <!-- Editorial Page Title & Live Catalog Status -->
+  <section class="mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+      <div>
+        <h1 class="bsg-heading display-6 mb-1">BLACK STAR MOBILE STUDIO</h1>
+        <p class="mb-0 text-secondary">Pilih kategori flagship, tinjau spesifikasi lengkap, dan lakukan reservasi unit resmi.</p>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <a href="{{ url_for('preorder') }}" class="bsg-btn-primary">Buka Form Pre-Order</a>
+        <a href="{{ url_for('admin_produk') }}" class="bsg-btn-outline">Admin Inventori</a>
+      </div>
+    </div>
+
+    <!-- 4-Column Top Category Strip (TC-06) -->
+    <div class="row g-3" role="group" aria-label="Filter kategori smartphone">
+      {% for cat in categories %}
+      <div class="col-6 col-lg-3">
+        <button type="button"
+                class="bsg-cat-card {% if active_category == cat.slug %}is-selected{% endif %}"
+                data-category-filter="{{ cat.slug }}"
+                aria-pressed="{{ 'true' if active_category == cat.slug else 'false' }}">
+          <img src="{{ url_for('static', filename=cat.image) }}" alt="{{ cat.label }}" width="400" height="320">
+          <span class="bsg-cat-scrim">
+            <span class="bsg-heading fs-5 d-block">{{ cat.label }}</span>
+            <span class="small opacity-75">{{ cat.subtitle }}</span>
+          </span>
+        </button>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Hero Showcase Card with Corner Star Badge & Carousel -->
+  {% if featured_slides %}
+  <section class="mb-5" aria-label="Produk unggulan">
+    <div class="bsg-hero-card p-3 p-md-4">
+      <svg class="bsg-hero-star" viewBox="0 0 44 44" fill="#000000" aria-hidden="true">
+        <polygon points="22,2 27.5,15.5 42,16.8 30.8,26.2 34.4,40.5 22,32.6 9.6,40.5 13.2,26.2 2,16.8 16.5,15.5"/>
+      </svg>
+
+      <div class="bsg-hero-inner row g-4 align-items-center">
+        <div class="col-12 col-lg-7 text-center position-relative">
+          <img id="heroSlideImg"
+               src="{{ url_for('static', filename=featured_slides[0].image) }}"
+               alt="{{ featured_slides[0].nama }}"
+               width="400"
+               height="320"
+               fetchpriority="high"
+               class="bsg-hero-img mx-auto">
+
+          <div class="d-flex justify-content-center gap-2 mt-2">
+            <button type="button" id="heroPrev" class="bsg-hero-arrow" aria-label="Produk unggulan sebelumnya">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"/>
+              </svg>
+            </button>
+            <button type="button" id="heroNext" class="bsg-hero-arrow" aria-label="Produk unggulan berikutnya">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="col-12 col-lg-5">
+          <div class="bsg-hero-floating-box">
+            <span id="heroSlideBrand" class="bsg-badge-tag mb-2">{{ featured_slides[0].brand }}</span>
+            <h2 id="heroSlideTitle" class="bsg-heading h3 mb-2">{{ featured_slides[0].nama }}</h2>
+            <p id="heroSlideSpec" class="small text-secondary mb-3">{{ featured_slides[0].spesifikasi }}</p>
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+              <span id="heroSlidePrice" class="fw-bold fs-5">{{ featured_slides[0].harga|rupiah }}</span>
+              <a id="heroSlideCta"
+                 href="{{ url_for('preorder', model=featured_slides[0].nama) }}"
+                 class="bsg-btn-primary">
+                PRE-ORDER NOW
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script id="heroSlidesData" type="application/json">
+      [
+        {% for item in featured_slides %}
+        {
+          "nama": {{ item.nama|tojson }},
+          "brand": {{ item.brand|tojson }},
+          "spesifikasi": {{ item.spesifikasi|tojson }},
+          "harga": {{ (item.harga|rupiah)|tojson }},
+          "image": {{ url_for('static', filename=item.image)|tojson }},
+          "preorderUrl": {{ url_for('preorder', model=item.nama)|tojson }}
+        }{% if not loop.last %},{% endif %}
+        {% endfor %}
+      ]
+    </script>
+  </section>
+  {% endif %}
+
+  <!-- Catalog Toolbar & 4-Column Smartphone Grid -->
+  <section id="catalog" class="mb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+      <div>
+        <h2 class="bsg-heading h3 mb-1">KATALOG UNIT TERSEDIA</h2>
+        <p class="small text-secondary mb-0" id="catalogResultCount">Menampilkan {{ products|length }} produk di katalog.</p>
+      </div>
+
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <button type="button" class="bsg-btn-outline {% if not active_category %}is-active{% endif %}" data-category-filter="ALL">
+          SEMUA
+        </button>
+        <div class="d-flex align-items-center gap-2">
+          <label for="catalogSearchInput" class="visually-hidden">Cari model smartphone</label>
+          <input type="search"
+                 id="catalogSearchInput"
+                 class="form-control bsg-input"
+                 placeholder="Cari model atau spesifikasi..."
+                 autocomplete="off">
+        </div>
+      </div>
+    </div>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4" id="catalogGrid">
+      {% for p in products %}
+      <div class="col catalog-item"
+           data-brand="{{ p.brand }}"
+           data-search="{{ (p.nama ~ ' ' ~ p.brand ~ ' ' ~ p.spesifikasi)|lower }}">
+        <article class="bsg-product-card">
+          <div class="bsg-product-media">
+            <img src="{{ url_for('static', filename=p.image) }}"
+                 alt="{{ p.nama }}"
+                 width="400"
+                 height="320"
+                 loading="lazy">
+            <button type="button"
+                    class="bsg-quick-view-bar quick-view-btn"
+                    data-bs-toggle="modal"
+                    data-bs-target="#quickViewModal"
+                    data-nama="{{ p.nama }}"
+                    data-brand="{{ p.brand }}"
+                    data-harga="{{ p.harga|rupiah }}"
+                    data-stok="{{ p.stok }}"
+                    data-spec="{{ p.spesifikasi }}"
+                    data-image="{{ url_for('static', filename=p.image) }}"
+                    data-preorder-url="{{ url_for('preorder', model=p.nama) }}">
+              QUICK VIEW
+            </button>
+          </div>
+
+          <div class="p-3 d-flex flex-column flex-grow-1">
+            <div class="d-flex justify-content-between align-items-center mb-2 gap-1">
+              <span class="bsg-badge-tag">{{ p.brand }}</span>
+              <span class="small fw-semibold {% if p.stok > 0 %}text-success{% else %}text-danger{% endif %}">
+                {% if p.stok > 0 %}Stok: {{ p.stok }}{% else %}Stok Habis{% endif %}
+              </span>
+            </div>
+            <h3 class="bsg-heading h6 mb-1">{{ p.nama }}</h3>
+            <p class="small text-secondary mb-3 flex-grow-1">{{ p.spesifikasi }}</p>
+            <div class="fw-bold fs-6">{{ p.harga|rupiah }}</div>
+          </div>
+        </article>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Empty State for Search / Category Filter (R-27) -->
+    <div id="catalogEmptyState" class="bsg-panel text-center py-5 mt-3 d-none" role="status">
+      <h3 class="bsg-heading h5 mb-2">Tidak Ada Unit yang Cocok</h3>
+      <p class="text-secondary mb-3">Coba kata kunci lain atau tampilkan kembali seluruh kategori smartphone.</p>
+      <button type="button" id="resetCatalogFilter" class="bsg-btn-primary">Tampilkan Semua Unit</button>
+    </div>
+  </section>
+
+  <!-- Store Locator 3x3 Pill Grid (OUR STORES) -->
+  <section id="stores" class="mb-4">
+    <div class="mb-3">
+      <h2 class="bsg-heading h3 mb-1">OUR STORES</h2>
+      <p class="small text-secondary mb-0">Klik lokasi toko resmi untuk melihat alamat dan melakukan reservasi pengambilan unit.</p>
+    </div>
+
+    <div class="row g-3">
+      {% for store in stores %}
+      <div class="col-12 col-md-4">
+        <button type="button"
+                class="bsg-store-pill"
+                data-store-name="{{ store.name }}"
+                data-store-city="{{ store.city }}"
+                data-store-address="{{ store.address }}"
+                data-store-hours="{{ store.hours }}"
+                data-store-url="{{ url_for('preorder', store=store.name) }}">
+          {{ store.name }}
+        </button>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div id="storeDetailBox" class="bsg-panel mt-3 d-none" aria-live="polite">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+          <span class="bsg-badge-tag mb-1" id="storeDetailCity"></span>
+          <h3 class="bsg-heading h5 mb-1" id="storeDetailName"></h3>
+          <p class="small mb-0 text-secondary">
+            <span id="storeDetailAddress"></span> | Jam Operasional: <span id="storeDetailHours"></span>
+          </p>
+        </div>
+        <a id="storeDetailCta" href="{{ url_for('preorder') }}" class="bsg-btn-primary">Pickup di Toko Ini</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick View Modal (TC-07) -->
+  <div class="modal fade" id="quickViewModal" tabindex="-1" aria-labelledby="qvTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content border border-2 border-dark rounded-4">
+        <div class="modal-header border-bottom border-dark">
+          <h2 class="modal-title bsg-heading h5 mb-0" id="qvTitle">Detail Perangkat</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup pratinjau cepat"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="row g-4 align-items-center">
+            <div class="col-12 col-md-5 text-center bg-light border border-dark rounded-3 p-3">
+              <img id="qvImage" src="{{ url_for('static', filename='img/phone-pro.svg') }}" alt="Pratinjau perangkat" width="400" height="320" class="img-fluid">
+            </div>
+            <div class="col-12 col-md-7">
+              <div class="d-flex gap-2 align-items-center mb-2">
+                <span id="qvBrand" class="bsg-badge-tag"></span>
+                <span id="qvStock" class="small fw-semibold"></span>
+              </div>
+              <h3 id="qvName" class="bsg-heading h4 mb-2"></h3>
+              <div id="qvPrice" class="fs-4 fw-bold mb-3"></div>
+              <p id="qvSpec" class="text-secondary mb-4"></p>
+              <a id="qvPreorderBtn" href="{{ url_for('preorder') }}" class="bsg-btn-primary w-100">
+                PRE-ORDER UNIT INI →
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+

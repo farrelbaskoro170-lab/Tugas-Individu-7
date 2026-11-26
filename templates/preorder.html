@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}Pre-Order Flagship | BLACK STAR GADGET{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+    <div>
+      <span class="bsg-badge-tag mb-2">FORM 1: PRE-ORDER TERVERIFIKASI</span>
+      <h1 class="bsg-heading h2 mb-1">PRE-ORDER UNIT FLAGSHIP</h1>
+      <p class="text-secondary mb-0">Lengkapi formulir di bawah untuk mengunci alokasi stok resmi BLACK STAR GADGET.</p>
+    </div>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      {% if current_user %}
+        <span class="bsg-badge-tag bsg-badge-accent">AKUN: {{ current_user.nama }}</span>
+        <form method="POST" action="{{ url_for('logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="bsg-btn-outline">Keluar</button>
+        </form>
+      {% endif %}
+      <a href="{{ url_for('index') }}" class="bsg-btn-outline">Kembali ke Katalog</a>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Left Column: Form 1 (Flask-WTF + CSRF + Bootstrap 5) -->
+    <div class="col-12 col-lg-6">
+      <div class="bsg-panel">
+        <h2 class="bsg-heading h5 mb-3">Formulir Pemesanan Unit</h2>
+
+        <form method="POST" action="{{ url_for('preorder') }}" novalidate>
+          {{ form.hidden_tag() }}
+
+          <div class="mb-3">
+            {{ form.nama_pemesan.label(class="bsg-form-label d-block") }}
+            {{ form.nama_pemesan(
+              class="form-control bsg-input" + (" is-invalid" if form.nama_pemesan.errors else ""),
+              placeholder="Contoh: Budi Santoso"
+            ) }}
+            {% for error in form.nama_pemesan.errors %}
+              <div class="invalid-feedback d-block">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="mb-3">
+            {{ form.email.label(class="bsg-form-label d-block") }}
+            {{ form.email(
+              class="form-control bsg-input" + (" is-invalid" if form.email.errors else ""),
+              placeholder="nama@email.com",
+              type="email"
+            ) }}
+            {% for error in form.email.errors %}
+              <div class="invalid-feedback d-block">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-12 col-sm-8">
+              {{ form.model_hp.label(class="bsg-form-label d-block") }}
+              {{ form.model_hp(
+                class="form-select bsg-select" + (" is-invalid" if form.model_hp.errors else "")
+              ) }}
+              {% for error in form.model_hp.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+              {% endfor %}
+            </div>
+            <div class="col-12 col-sm-4">
+              {{ form.jumlah_unit.label(class="bsg-form-label d-block") }}
+              {{ form.jumlah_unit(
+                class="form-control bsg-input" + (" is-invalid" if form.jumlah_unit.errors else ""),
+                type="number",
+                min="1",
+                max="5"
+              ) }}
+              {% for error in form.jumlah_unit.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="mb-3">
+            {{ form.kode_promo.label(class="bsg-form-label d-block") }}
+            {{ form.kode_promo(
+              class="form-control bsg-input" + (" is-invalid" if form.kode_promo.errors else ""),
+              placeholder="Opsional, misal: STAR2026"
+            ) }}
+            <div class="form-text">Format: 4-10 huruf kapital dan/atau angka tanpa spasi. Kosongkan jika tidak ada.</div>
+            {% for error in form.kode_promo.errors %}
+              <div class="invalid-feedback d-block">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="mb-4">
+            {{ form.catatan.label(class="bsg-form-label d-block") }}
+            {{ form.catatan(
+              class="form-control bsg-input" + (" is-invalid" if form.catatan.errors else ""),
+              rows="3",
+              placeholder="Catatan warna, jam pengambilan, atau kurir asuransi..."
+            ) }}
+            {% for error in form.catatan.errors %}
+              <div class="invalid-feedback d-block">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          {{ form.submit(class="bsg-btn-primary w-100") }}
+        </form>
+      </div>
+    </div>
+
+    <!-- Right Column: Live Pre-Order Queue + Empty State -->
+    <div class="col-12 col-lg-6">
+      <div class="bsg-panel h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="bsg-heading h5 mb-0">Daftar Pre-Order Masuk</h2>
+          <span class="bsg-badge-tag">{{ preorders|length }} PESANAN</span>
+        </div>
+
+        {% if preorders %}
+          <div class="table-responsive">
+            <table class="table bsg-table mb-0">
+              <thead>
+                <tr>
+                  <th scope="col">ID & Pemesan</th>
+                  <th scope="col">Unit</th>
+                  <th scope="col">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for order in preorders %}
+                <tr>
+                  <td>
+                    <div class="fw-bold">{{ order.id }} | {{ order.nama_pemesan }}</div>
+                    <div class="small text-secondary">{{ order.email }}</div>
+                    <div class="small text-secondary">Promo: {{ order.kode_promo }} | {{ order.waktu }}</div>
+                  </td>
+                  <td>
+                    <div class="fw-semibold">{{ order.model_hp }}</div>
+                    <div class="small text-secondary">{{ order.jumlah_unit }} unit</div>
+                  </td>
+                  <td class="fw-bold text-nowrap">{{ order.total_harga|rupiah }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="border border-dark rounded-3 p-4 text-center bg-light">
+            <p class="fw-semibold mb-1">Belum ada antrean pre-order.</p>
+            <p class="small text-secondary mb-0">Pesanan yang lolos validasi server akan tampil di sini secara langsung setelah redirect PRG.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock %}

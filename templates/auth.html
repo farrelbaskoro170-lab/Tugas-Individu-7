@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Daftar Akun Pembeli' if mode == 'daftar' else 'Login Akun Pembeli' }} | BLACK STAR GADGET{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+    <div>
+      <span class="bsg-badge-tag bsg-badge-accent mb-2">AKSES SISTEM PRE-ORDER (PO)</span>
+      <h1 class="bsg-heading h2 mb-1">
+        {{ 'PENDAFTARAN AKUN PEMBELI' if mode == 'daftar' else 'LOGIN AKUN PEMBELI' }}
+      </h1>
+      <p class="text-secondary mb-0">
+        {{ 'Daftarkan akun terlebih dahulu untuk membuka akses Form Pre-Order unit flagship.' if mode == 'daftar' else 'Masuk dengan akun terdaftar untuk melanjutkan pemesanan Pre-Order.' }}
+      </p>
+    </div>
+    <a href="{{ url_for('index') }}" class="bsg-btn-outline">Kembali ke Katalog</a>
+  </div>
+
+  <div class="row g-4 align-items-start">
+    <div class="col-12 col-lg-7">
+      <div class="bsg-panel">
+        <!-- Switch between Daftar Akun & Login -->
+        <div class="d-flex flex-wrap gap-2 mb-4" role="tablist" aria-label="Pilih mode autentikasi">
+          <a href="{{ url_for('daftar', next=next_url) }}"
+             class="bsg-btn-outline {{ 'is-active' if mode == 'daftar' else '' }}">
+            Daftar Akun Baru
+          </a>
+          <a href="{{ url_for('login', next=next_url) }}"
+             class="bsg-btn-outline {{ 'is-active' if mode == 'login' else '' }}">
+            Sudah Punya Akun (Login)
+          </a>
+        </div>
+
+        {% if mode == 'daftar' %}
+          <form method="POST" action="{{ url_for('daftar', next=next_url) }}" novalidate>
+            {{ form.hidden_tag() }}
+            <input type="hidden" name="next" value="{{ next_url }}">
+
+            <div class="mb-3">
+              {{ form.nama_lengkap.label(class="bsg-form-label d-block") }}
+              {{ form.nama_lengkap(
+                class="form-control bsg-input" + (" is-invalid" if form.nama_lengkap.errors else ""),
+                placeholder="Contoh: Budi Santoso"
+              ) }}
+              {% for error in form.nama_lengkap.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+              {% endfor %}
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-12 col-sm-6">
+                {{ form.email.label(class="bsg-form-label d-block") }}
+                {{ form.email(
+                  class="form-control bsg-input" + (" is-invalid" if form.email.errors else ""),
+                  type="email",
+                  placeholder="budi@email.com"
+                ) }}
+                {% for error in form.email.errors %}
+                  <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+              </div>
+              <div class="col-12 col-sm-6">
+                {{ form.no_hp.label(class="bsg-form-label d-block") }}
+                {{ form.no_hp(
+                  class="form-control bsg-input" + (" is-invalid" if form.no_hp.errors else ""),
+                  type="tel",
+                  placeholder="081234567890"
+                ) }}
+                {% for error in form.no_hp.errors %}
+                  <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+              <div class="col-12 col-sm-6">
+                {{ form.password.label(class="bsg-form-label d-block") }}
+                {{ form.password(
+                  class="form-control bsg-input" + (" is-invalid" if form.password.errors else ""),
+                  placeholder="Minimal 6 karakter"
+                ) }}
+                {% for error in form.password.errors %}
+                  <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+              </div>
+              <div class="col-12 col-sm-6">
+                {{ form.konfirmasi_password.label(class="bsg-form-label d-block") }}
+                {{ form.konfirmasi_password(
+                  class="form-control bsg-input" + (" is-invalid" if form.konfirmasi_password.errors else ""),
+                  placeholder="Ulangi password"
+                ) }}
+                {% for error in form.konfirmasi_password.errors %}
+                  <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+              </div>
+            </div>
+
+            {{ form.submit(class="bsg-btn-primary w-100") }}
+          </form>
+        {% else %}
+          <form method="POST" action="{{ url_for('login', next=next_url) }}" novalidate>
+            {{ form.hidden_tag() }}
+            <input type="hidden" name="next" value="{{ next_url }}">
+
+            <div class="mb-3">
+              {{ form.email.label(class="bsg-form-label d-block") }}
+              {{ form.email(
+                class="form-control bsg-input" + (" is-invalid" if form.email.errors else ""),
+                type="email",
+                placeholder="budi@email.com"
+              ) }}
+              {% for error in form.email.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+              {% endfor %}
+            </div>
+
+            <div class="mb-4">
+              {{ form.password.label(class="bsg-form-label d-block") }}
+              {{ form.password(
+                class="form-control bsg-input" + (" is-invalid" if form.password.errors else ""),
+                placeholder="Masukkan password akun"
+              ) }}
+              {% for error in form.password.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+              {% endfor %}
+            </div>
+
+            {{ form.submit(class="bsg-btn-primary w-100") }}
+          </form>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-5">
+      <div class="bsg-panel">
+        <h2 class="bsg-heading h5 mb-3">Alur Aktivasi Sistem PO</h2>
+        <ol class="mb-3 ps-3 d-grid gap-2 small">
+          <li><strong>Daftar Akun:</strong> Isi nama, email valid, nomor WhatsApp (`08...`), dan password minimal 6 karakter.</li>
+          <li><strong>Sesi Aktif Otomatis:</strong> Setelah pendaftaran valid, sesi Anda langsung aktif dan diarahkan ke Form Pre-Order.</li>
+          <li><strong>Reservasi Unit:</strong> Pilih seri flagship, jumlah unit (1-5), serta kode promo opsional pada Form 1.</li>
+        </ol>
+        <div class="border border-dark rounded-3 p-3 bg-light small">
+          <strong>Status Sesi Saat Ini:</strong>
+          {% if current_user %}
+            Aktif sebagai <strong>{{ current_user.nama }}</strong> ({{ current_user.email }}).
+            <div class="mt-2">
+              <a href="{{ url_for('preorder') }}" class="bsg-btn-primary w-100">Lanjut ke Form Pre-Order</a>
+            </div>
+          {% else %}
+            Belum masuk. Silakan daftar akun baru atau login untuk membuka Form Pre-Order.
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

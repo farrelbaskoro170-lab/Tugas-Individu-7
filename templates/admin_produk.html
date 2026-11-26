@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Tambah Produk | BLACK STAR GADGET{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+    <div>
+      <span class="bsg-badge-tag bsg-badge-accent mb-2">FORM 2: ADMIN INVENTORY</span>
+      <h1 class="bsg-heading h2 mb-1">ADMIN DASHBOARD: KELOLA PRODUK</h1>
+      <p class="text-secondary mb-0">Tambahkan unit smartphone atau aksesori baru agar langsung muncul di katalog publik dan pilihan pre-order.</p>
+    </div>
+    <a href="{{ url_for('index') }}" class="bsg-btn-outline">Lihat Katalog Publik</a>
+  </div>
+
+  <div class="row g-4">
+    <!-- Left Column: Form 2 (Admin Add Smartphone) -->
+    <div class="col-12 col-lg-5">
+      <div class="bsg-panel">
+        <h2 class="bsg-heading h5 mb-3">Tambah Seri Smartphone Baru</h2>
+
+        <form method="POST" action="{{ url_for('admin_produk') }}" novalidate>
+          {{ form.hidden_tag() }}
+
+          <div class="mb-3">
+            {{ form.nama_produk.label(class="bsg-form-label d-block") }}
+            {{ form.nama_produk(
+              class="form-control bsg-input" + (" is-invalid" if form.nama_produk.errors else ""),
+              placeholder="Contoh: Black Star Ultra V3"
+            ) }}
+            {% for error in form.nama_produk.errors %}
+              <div class="invalid-feedback d-block">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="mb-3">
+            {{ form.brand.label(class="bsg-form-label d-block") }}
+            {{ form.brand(
+              class="form-select bsg-select" + (" is-invalid" if form.brand.errors else "")
+            ) }}
+            {% for error in form.brand.errors %}
+              <div class="invalid-feedback d-block">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-12 col-sm-7">
+              {{ form.harga.label(class="bsg-form-label d-block") }}
+              {{ form.harga(
+                class="form-control bsg-input" + (" is-invalid" if form.harga.errors else ""),
+                type="number",
+                placeholder="14999000"
+              ) }}
+              <div class="form-text">Rentang: Rp 500.000 - Rp 50.000.000</div>
+              {% for error in form.harga.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+              {% endfor %}
+            </div>
+            <div class="col-12 col-sm-5">
+              {{ form.stok.label(class="bsg-form-label d-block") }}
+              {{ form.stok(
+                class="form-control bsg-input" + (" is-invalid" if form.stok.errors else ""),
+                type="number",
+                placeholder="12"
+              ) }}
+              {% for error in form.stok.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="mb-4">
+            {{ form.spesifikasi.label(class="bsg-form-label d-block") }}
+            {{ form.spesifikasi(
+              class="form-control bsg-input" + (" is-invalid" if form.spesifikasi.errors else ""),
+              rows="3",
+              placeholder="Minimal 10 karakter: chipset, layar, RAM/ROM, baterai..."
+            ) }}
+            {% for error in form.spesifikasi.errors %}
+              <div class="invalid-feedback d-block">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          {{ form.submit(class="bsg-btn-primary w-100") }}
+        </form>
+      </div>
+    </div>
+
+    <!-- Right Column: Live Inventory Table -->
+    <div class="col-12 col-lg-7">
+      <div class="bsg-panel h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="bsg-heading h5 mb-0">Inventori Aktif</h2>
+          <span class="bsg-badge-tag">{{ products|length }} SKU</span>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table bsg-table mb-0">
+            <thead>
+              <tr>
+                <th scope="col">Model & Spesifikasi</th>
+                <th scope="col">Kategori</th>
+                <th scope="col">Harga</th>
+                <th scope="col">Stok</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in products %}
+              <tr>
+                <td>
+                  <div class="fw-bold">{{ item.nama }}</div>
+                  <div class="small text-secondary">{{ item.spesifikasi }}</div>
+                </td>
+                <td><span class="bsg-badge-tag">{{ item.brand }}</span></td>
+                <td class="fw-semibold text-nowrap">{{ item.harga|rupiah }}</td>
+                <td>
+                  <span class="fw-bold {% if item.stok > 0 %}text-success{% else %}text-danger{% endif %}">
+                    {{ item.stok }}
+                  </span>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
